@@ -1,10 +1,12 @@
 import type { RecognitionEvent } from "../recognition/types.ts";
 import type { ReadingSessionSnapshot } from "./reading/ReadingSession.ts";
+import type { VoiceChange } from "../audio/voiceActivity.ts";
 
 /**
  * A short in-memory log of what the recognition engine reported and what the reading session did with it,
  * for diagnosing problems on a phone (copied from the Info tab). Pure: timestamps are passed in.
- * Contains positions only (surah, ayah, word numbers); no audio and nothing about the person.
+ * Contains positions only (surah, ayah, word numbers) and the moments the voice started or stopped (for measuring
+ * the engine's delay); no audio and nothing about the person.
  */
 export interface ReadingLogEntry {
   /** Milliseconds (any monotonic clock). Shown relative to the first entry. */
@@ -20,13 +22,17 @@ export interface ReadingLog {
   clear(): void;
 }
 
-export const READING_LOG_MAX = 150;
+export const READING_LOG_MAX = 400;
 
 export function createReadingLog(max: number = READING_LOG_MAX): ReadingLog {
   let entries: ReadingLogEntry[] = [];
   return {
     add(t, text) {
-      entries.push({ t, text });
+      // Oldest first by time. A voice "stop" is only noticed some time after it happened and carries its real
+      // time, so it may belong before entries that were added in between.
+      let at = entries.length;
+      while (at > 0 && entries[at - 1]!.t > t) at -= 1;
+      entries.splice(at, 0, { t, text });
       if (entries.length > max) entries = entries.slice(entries.length - max);
     },
     size: () => entries.length,
@@ -53,6 +59,12 @@ export function describeRecognitionEvent(event: RecognitionEvent, accepted?: boo
       + ` cocok=[${event.matched_indices.join(",")}]${verdict}`;
   }
   return null;
+}
+
+/** One line when the reader's voice started or stopped (diagnosis of the engine's delay). */
+export function describeVoiceChange(change: VoiceChange): string {
+  if (change.kind === "stop") return "suara berhenti";
+  return `suara mulai tingkat=${Math.round((change.level ?? 0) * 100)}%`;
 }
 
 function verseLabel(verse: { surah: number; ayah: number } | null): string {
