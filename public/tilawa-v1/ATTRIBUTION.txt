@@ -1,24 +1,26 @@
-Tilawa 1.0 (tilawa.dev) — attribution
+Tilawa 2 (tilawa.dev) — attribution
 
-The Tilawa 1.0 listener models ("spliced-clean" and "spliced-clean-lite") used by this app are
-released by the Tilawa project (https://tilawa.dev, https://github.com/yazinsai/tilawa) under the
-Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+The Tilawa 2 listener models ("tilawa-v2-full-c16-l128-int8" and "tilawa-v2-lite-c16-l128-int8") used by
+this app are released by the Tilawa project (https://tilawa.dev, https://github.com/yazinsai/tilawa) under
+the Creative Commons Attribution 4.0 International licence (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/
 
 Credit: Tilawa (tilawa.dev). The app uses the models unmodified.
 
-According to the Tilawa model card, the models and the reference data are built from these works,
-whose attribution terms also apply to redistribution of the models and assets:
+According to the Tilawa NOTICE, the models are trained on these works (listed in each model's manifest),
+whose attribution terms also apply to redistribution of the models:
 
-- tlog (tarteel-ai/tlog), by Tarteel, CC-BY: training and evaluation audio.
-- Quranic Universal Ayahs and the QUD alignment benchmark (QUD-Technologies/quranic-universal-ayahs),
-  by QUD Technologies, CC-BY: training and evaluation audio and alignments.
-- muaalem (obadx/muaalem-model-v3_2), MIT: the teacher model the listener is distilled from.
-- quran-transcript (obadx/quran-transcript), MIT: phonemization of the reference.
-- k2-fsa icefall (k2-fsa/icefall), Apache-2.0: streaming Zipformer architecture and export.
-- Tanzil (https://tanzil.net): the Uthmani Quran text the reference is derived from. Tanzil asks
-  that the text be reproduced verbatim and credited to Tanzil, with a link to https://tanzil.net.
-- ONNX Runtime (microsoft/onnxruntime), MIT: inference engine (WebAssembly files).
+- tlog (tarteel-ai/tlog), by Tarteel, CC-BY-4.0.
+- Salama1429/tarteel-ai-everyayah-Quran, azizbekphd/ikhlas_recitations, obadx/muaalem-annotated-v3,
+  obadx/qdat and sobolev210/quran-recitation-errors, MIT.
+- fawazahmed0/quran-audio, CC0-1.0.
+- rabah2026/Quran-Ayah-Corpus and zaibihassan/Quranic-Recitation-Data, Apache-2.0.
+- Consented contributor recordings from tilawa.dev, not redistributed.
+
+The reference data (ref-v3) is phonemized from the Tanzil text with quran-transcript (obadx/quran-transcript,
+MIT). Tanzil (https://tanzil.net) asks that the text be reproduced verbatim and credited to Tanzil, with a link
+to https://tanzil.net. The streaming Zipformer architecture comes from k2-fsa icefall (Apache-2.0). Inference
+uses ONNX Runtime (microsoft/onnxruntime, MIT).
 
 The Tilawa code (@tilawa/core) is MIT-licensed. When the files are self-hosted with
 `npm run setup:v1`, the package's own NOTICE.md and LICENSE.txt are copied next to this file.

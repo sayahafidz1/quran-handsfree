@@ -1,10 +1,11 @@
 /// <reference lib="webworker" />
-// Evaluation worker for Tilawa 1.0 (branch eval/tilawa-1.0). The 0.4.0 worker is untouched.
+// Worker for the Tilawa engine behind the alias `tilawa-v1` (now @tilawa/core 2.x, Tilawa 2 models and ref-v3).
+// The 0.4.0 worker is untouched.
 import * as ort from "onnxruntime-web/all";
 import { createTilawa } from "tilawa-v1/web";
 import { SessionEndedError } from "tilawa-v1";
-import type { EngineEvent, ReferenceAsset, Tilawa, TilawaSession } from "tilawa-v1";
-import referenceUrl from "tilawa-v1/assets/ref-v2.json?url";
+import type { EngineEvent, ReferenceAssetV3, Tilawa, TilawaSession } from "tilawa-v1";
+import referenceUrl from "tilawa-v1/assets/ref-v3.json?url";
 import type { RecognitionEvent } from "../recognition/types";
 import type { TilawaWorkerCommand } from "../recognition/tilawa/types";
 import { V1PositionMapper, type V1Event } from "../recognition/tilawa/v1Mapper";
@@ -13,7 +14,9 @@ import {
   chooseStartTier,
   createMemoryStorage,
   fallbackTier,
+  isLegacyModelKey,
   localAssetBase,
+  MODEL_CACHE_NAME,
   parseAssetMode,
   parseProviders,
   resolveTier,
@@ -53,17 +56,34 @@ async function saveLitePreference(): Promise<void> {
   }
 }
 
+/**
+ * Tilawa 2 uses other model ids than Tilawa 1.0, and the SDK only replaces older versions of the same id, so a
+ * browser that ran 1.0 still holds its model (68 MB or 25 MB) in the model cache. Delete those files; the
+ * Tilawa 2 files and anything else in the cache stay.
+ */
+async function removeLegacyModels(): Promise<void> {
+  try {
+    if (typeof caches === "undefined") return;
+    const cache = await caches.open(MODEL_CACHE_NAME);
+    for (const request of await cache.keys()) {
+      if (isLegacyModelKey(new URL(request.url).pathname.slice(1))) await cache.delete(request);
+    }
+  } catch {
+    // Only a clean-up of old files; ignore storage failures.
+  }
+}
+
 function reportProgress(progress: { stage: string; fraction: number; fromCache: boolean }): void {
   if (progress.stage !== "model") return;
   const percent = Math.round(progress.fraction * 100);
-  post({ type: "loading_status", message: `Model Tilawa 1.0: ${percent}%${progress.fromCache ? " (dari cache)" : ""}` });
+  post({ type: "loading_status", message: `Model Tilawa 2: ${percent}%${progress.fromCache ? " (dari cache)" : ""}` });
 }
 
 async function initialize(): Promise<void> {
-  post({ type: "loading_status", message: "Memuat referensi Al-Qur'an Tilawa 1.0…" });
+  post({ type: "loading_status", message: "Memuat referensi Al-Qur'an Tilawa 2…" });
   const response = await fetch(referenceUrl);
-  if (!response.ok) throw new Error(`Referensi Tilawa 1.0 gagal dimuat (${response.status}).`);
-  const reference = (await response.json()) as ReferenceAsset;
+  if (!response.ok) throw new Error(`Referensi Tilawa 2 gagal dimuat (${response.status}).`);
+  const reference = (await response.json()) as ReferenceAssetV3;
 
   // Words per ayah (Uthmani, from the same reference the engine uses), for total_words and verse_text.
   const wordsByAyah = new Map<string, readonly string[]>();
@@ -78,7 +98,7 @@ async function initialize(): Promise<void> {
     if (mode === "local") {
       // Self-hosted: model and onnxruntime-web files come from this app's own origin (`npm run setup:v1`),
       // the reference is bundled, and nothing is kept in the browser cache.
-      post({ type: "loading_status", message: "Memuat model Tilawa 1.0 dari aplikasi (tanpa internet)…" });
+      post({ type: "loading_status", message: "Memuat model Tilawa 2 dari aplikasi (tanpa internet)…" });
       tilawa = await createTilawa({
         tier,
         reference,
@@ -88,11 +108,12 @@ async function initialize(): Promise<void> {
         onProgress: reportProgress
       });
     } else {
-      // Remote: Tilawa 1.0 loads onnxruntime-web files from tilawa.dev for one specific version (1.30.0). Our
+      // Remote: Tilawa loads onnxruntime-web files from tilawa.dev for one specific version (1.30.0). Our
       // installed onnxruntime-web may differ, so point the loader at the files of the version we actually have.
       const ortVersion = (ort.env as { versions?: { web?: string } }).versions?.web;
       const wasmPaths = ortVersion ? `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ortVersion}/dist/` : undefined;
-      post({ type: "loading_status", message: "Memuat model Tilawa 1.0 (unduhan pertama bisa besar)…" });
+      await removeLegacyModels();
+      post({ type: "loading_status", message: "Memuat model Tilawa 2 (unduhan pertama bisa besar)…" });
       const load = (useTier: V1Tier) =>
         createTilawa({ tier: useTier, reference, providers, wasmPaths, onProgress: reportProgress });
       // A device that already fell back to the lite model keeps using it (no failing full attempt at every launch).
@@ -135,7 +156,7 @@ async function initialize(): Promise<void> {
   post({ type: "ready" });
 }
 
-/** Tilawa 1.0 sessions are one-shot, so "reset" ends the old session and starts a fresh one. */
+/** Tilawa sessions are one-shot, so "reset" ends the old session and starts a fresh one. */
 function startSession(): void {
   if (!tilawa || !mapper) return;
   session?.dispose();

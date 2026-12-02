@@ -3,7 +3,7 @@
 Status: **teruji di ponsel pemilik** (2026-11-25). Percobaan dimulai 2026-11-19; daftar uji bagian 4 dinyatakan lolos semua oleh pemilik, kecuali perintah suara yang sengaja ditutup di APK (poin 6). Pemilik tidak mencatat rincian (jenis ponsel, versi Android dan WebView, lama muat model, ukuran APK), jadi angka-angka itu belum ada di dokumen ini. Keputusan dan alasannya ada di `DECISIONS.md` (2026-11-19).
 
 ## 1. Apa ini
-Aplikasi web yang sama dibungkus Capacitor menjadi APK Android. Seluruh berkas web **dan model Tilawa 1.0 ikut di dalam APK** (mode `local`), jadi tidak ada unduhan model dan tidak ada risiko cache terhapus. Kode aplikasi tidak diubah; hanya ditambahkan:
+Aplikasi web yang sama dibungkus Capacitor menjadi APK Android. Seluruh berkas web **dan model Tilawa ikut di dalam APK** (mode `local`; 1.0 di `main`, Tilawa 2 di cabang `tilawa-v2`), jadi tidak ada unduhan model dan tidak ada risiko cache terhapus. Kode aplikasi tidak diubah; hanya ditambahkan:
 - `capacitor.config.json` (nama aplikasi, ID paket `com.sayahafidz.quranhandsfree`, folder web `dist`, skema `https`).
 - `.github/workflows/android-apk.yml` (alur kerja GitHub Actions, dijalankan manual).
 - Folder `android/` **tidak masuk Git** (`.gitignore`); dibuat ulang oleh alur kerja tiap build.

@@ -31,7 +31,7 @@ Dokumen ini adalah aturan mutlak dan panduan kerja untuk setiap AI coding agent 
 5. **Portabilitas Arsitektur (Web/PWA & Android)**:
    - Pastikan abstraksi pengenalan (`src/recognition/`) tetap bersih agar dapat mendukung Web/PWA saat ini dan React Native / Android native di masa depan tanpa mengubah core product logic.
 6. **Manajemen Aset Model di `public/tilawa/` dan `public/tilawa-v1/`**:
-   - `public/tilawa/` untuk jalur 0.4.0 dan `public/tilawa-v1/` untuk jalur 1.0 (hanya `ATTRIBUTION.txt` yang masuk Git). Dua engine ada di kode; lihat `docs/TILAWA_INTEGRATION.md` bagian 0.
+   - `public/tilawa/` untuk jalur 0.4.0 dan `public/tilawa-v1/` untuk jalur Tilawa alias `tilawa-v1` (1.0 di `main`, Tilawa 2 di cabang `tilawa-v2`; hanya `ATTRIBUTION.txt` yang masuk Git). Dua engine ada di kode; lihat `docs/TILAWA_INTEGRATION.md` bagian 0.
    - Jangan menyimpan file model ONNX atau dataset biner Tilawa berukuran besar ke dalam Git.
    - Setiap aset runtime di `public/tilawa/` wajib dipin versinya serta dicatat nilai checksum SHA-256 pada dokumentasi rilis/manifest.
 7. **Disiplin Dokumentasi Berkelanjutan**:

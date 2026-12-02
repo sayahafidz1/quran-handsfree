@@ -1,6 +1,7 @@
 /**
- * Pure helpers for where the Tilawa 1.0 files come from. No browser or package
- * imports, so they can be unit-tested with plain Node.
+ * Pure helpers for where the Tilawa files come from. No browser or package
+ * imports, so they can be unit-tested with plain Node. The names keep "v1" (the
+ * alias `tilawa-v1`); since 2026-12 the alias points to @tilawa/core 2.x (Tilawa 2 models).
  *
  * - "remote" (default): the SDK downloads the model from tilawa.dev and the
  *   onnxruntime-web files from jsDelivr (needs internet).
@@ -37,6 +38,19 @@ export function fallbackTier(mode: V1AssetMode, tier: V1Tier): V1Tier | null {
  */
 export function chooseStartTier(mode: V1AssetMode, tier: V1Tier, preferLite: boolean): V1Tier {
   return mode === "remote" && preferLite ? "lite" : tier;
+}
+
+/** Name of the SDK's browser cache for model files (`DEFAULTS.cacheName` in @tilawa/core). */
+export const MODEL_CACHE_NAME = "tilawa-models";
+
+/**
+ * True for a model-cache key of a Tilawa 1.0 model (`spliced-clean@1-int8/model.onnx`,
+ * `spliced-clean-lite@1-int8/model.onnx`). Tilawa 2 uses other ids (`tilawa-v2-...@1/model.onnx`) and its SDK only
+ * replaces older versions of the same id, so the 1.0 files (about 68 MB or 25 MB) would stay in the browser
+ * for good; the worker deletes them once.
+ */
+export function isLegacyModelKey(key: string): boolean {
+  return key.startsWith("spliced-clean@") || key.startsWith("spliced-clean-lite@");
 }
 
 export function parseProviders(value: string | undefined): V1Provider[] | undefined {

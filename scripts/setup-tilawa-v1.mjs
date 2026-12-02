@@ -1,29 +1,31 @@
 #!/usr/bin/env node
-// Fills public/tilawa-v1/ so the Tilawa 1.0 path can run with no internet at all
+// Fills public/tilawa-v1/ so the Tilawa path can run with no internet at all
 // (VITE_TILAWA_ENGINE=v1 + VITE_TILAWA_V1_ASSETS=local). Run `npm install` first.
+// The folder and variable names keep "v1" (the alias `tilawa-v1`); the files it holds are Tilawa 2 (@tilawa/core 2.0.1).
 //
 //   npm run setup:v1                 model "full" (68 MB) + onnxruntime-web files + licence notices
 //   npm run setup:v1 -- --tier=lite  model "lite" (25 MB) instead
 //   npm run setup:v1 -- --tier=both  both models
 //
-// The model sizes and SHA-256 values below are the ones in @tilawa/core 1.0.0-rc.1's own model registry (identical to rc.0, re-checked 2026-11-25)
-// (MODEL_REGISTRY). Layout matches https://tilawa.dev/v1/, which is what the SDK expects for `assetBase`.
+// The model paths, sizes and SHA-256 values below are the ones in @tilawa/core 2.0.1's own model registry
+// (packages/tilawa-core/src/models-v2.json, identical to the model card; checked 2026-12-02). Layout matches
+// https://tilawa.dev/v2/, which is what the SDK expects for `assetBase`. The reference (ref-v3) is bundled by the app.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SOURCE = "https://tilawa.dev/v1/";
+const SOURCE = "https://tilawa.dev/v2/";
 const MODELS = {
   full: {
-    path: "models/spliced-clean/1-int8/model.onnx",
-    bytes: 67759744,
-    sha256: "714e98addee73b1b8781ad7d99b6d3c745acd9116638baf4e12891f53a15af1b",
+    path: "models/tilawa-v2-full-c16-l128-int8/1/model.onnx",
+    bytes: 67805289,
+    sha256: "755f72bd74d7a1867823ad1a5849c04439454a0fbf571713a49168a01c157f8a",
   },
   lite: {
-    path: "models/spliced-clean-lite/1-int8/model.onnx",
-    bytes: 24650054,
-    sha256: "4974de78d3c35d2542e7a24d99b747e1160d6e31e366fb68492b74a789890f1b",
+    path: "models/tilawa-v2-lite-c16-l128-int8/1/model.onnx",
+    bytes: 24684101,
+    sha256: "46a9eb19dd20174dd7236364202f98d6f35027c6aba9e1c550d4ad69f34557af",
   },
 };
 
@@ -100,7 +102,7 @@ async function main() {
   if (!["full", "lite", "both"].includes(choice)) fail('--tier harus "full", "lite", atau "both".');
   const tiers = choice === "both" ? ["full", "lite"] : [choice];
 
-  console.log("Quran Hands-Free — Tilawa 1.0 self-host setup\n");
+  console.log("Quran Hands-Free — Tilawa 2 self-host setup\n");
   fs.mkdirSync(outDir, { recursive: true });
   copyOrtFiles();
   for (const name of tiers) await ensureModel(name, MODELS[name]);
