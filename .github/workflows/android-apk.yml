@@ -64,6 +64,17 @@ jobs:
       - name: Buat proyek Android
         run: npx cap add android
 
+      - name: Pasang ikon aplikasi
+        # Ikon Android sudah jadi di assets/android-res (dibuat dari assets/logo-original.png oleh
+        # scripts/make-icons.py). Disalin ke proyek yang baru dibuat; tanpa unduhan atau alat tambahan.
+        run: |
+          RES=android/app/src/main/res
+          cp -r assets/android-res/. "$RES/"
+          for f in mipmap-mdpi/ic_launcher.png mipmap-xxxhdpi/ic_launcher.png mipmap-xxxhdpi/ic_launcher_round.png mipmap-xxxhdpi/qhf_foreground.png mipmap-anydpi-v26/ic_launcher.xml mipmap-anydpi-v26/ic_launcher_round.xml values/qhf_colors.xml; do
+            test -f "$RES/$f" || { echo "Ikon tidak ditemukan: $f"; exit 1; }
+          done
+          grep -q 'qhf_foreground' "$RES/mipmap-anydpi-v26/ic_launcher.xml" || { echo "XML ikon adaptif tidak terpasang"; exit 1; }
+
       - name: Tambah izin mikrofon
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml

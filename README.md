@@ -37,8 +37,10 @@ quran-handsfree/
 │   ├── ui/                  # Presentasi & styling antarmuka
 │   ├── main.ts              # Entry point utama aplikasi
 │   └── vite-env.d.ts        # Type declarations lingkungan Vite
+├── assets/                  # Logo asli (logo-original.png), sumber ikon 1024 px, dan ikon Android jadi (android-res/); dibuat oleh `python3 scripts/make-icons.py` (Pillow, numpy)
 ├── public/
-│   ├── manifest.webmanifest # Konfigurasi PWA Web Manifest
+│   ├── manifest.webmanifest # Konfigurasi PWA Web Manifest (termasuk ikon)
+│   ├── icons/               # Ikon PWA 192/512/maskable, favicon, apple-touch-icon (dibuat oleh scripts/make-icons.py)
 │   ├── sw.js                # Service worker untuk caching offline
 │   ├── fonts/               # Font Qur'an Scheherazade New (bawaan sejak 2026-11-26, SIL OFL, OFL.txt) + KFGQPC Hafs (pilihan, bukan OFL; KFGQPC-NOTICE.txt); ikut di cache offline dan di APK
 │   ├── quran/content.json   # Asset teks Quran offline (114 surah)

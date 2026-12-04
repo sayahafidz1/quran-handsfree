@@ -130,6 +130,8 @@ latensi, penggunaan memori, dan stabilitas perangkat.
 
 Status 2026-11-19: percobaan APK jalur WebView (Capacitor) disiapkan di `.github/workflows/android-apk.yml`; panduan, daftar uji ponsel, dan hal yang belum pasti ada di `docs/ANDROID_APK.md`. Percobaan ini lolos uji ponsel 2026-11-25. Langkah berikutnya: perintah suara offline lewat pengenal suara Android, cadangan `lite` di APK, APK rilis bertanda tangan. Porting native penuh hanya bila percobaan ini mentok.
 
+- **[Cabang `logo-aplikasi`, 2026-12-04, menunggu uji APK]** Logo aplikasi untuk APK dan PWA (`DECISIONS.md` 2026-12-04). Uji: bangun APK dari Actions (cabang `logo-aplikasi`), pasang, lalu lihat ikon di layar utama dan daftar aplikasi (bentuk bulat dan kotak tumpul), serta di Web: ikon tab dan "Tambahkan ke layar utama". Lanjutan opsional, belum dikerjakan: layar pembuka (splash) Android masih bawaan Capacitor; bisa dibuat hijau `#0b3b32` dengan logo. Perhatikan: logo diberikan pemilik; asal-usul dan hak pakainya menjadi tanggung jawab pemilik (`THIRD_PARTY_NOTICES.md` bagian 7).
+
 Setelah Quran Reader, auto-scroll, dan recognition flow stabil, porting ke
 React Native/native Android dengan offline recognition dan penyimpanan model
 lokal. Bookmark dan last read sudah ada (2026-11-18, `DECISIONS.md`; teruji di ponsel 2026-11-25). Tambahkan terjemahan, pencarian, tema, pengaturan

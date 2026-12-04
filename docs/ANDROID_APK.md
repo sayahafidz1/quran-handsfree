@@ -8,6 +8,7 @@ Aplikasi web yang sama dibungkus Capacitor menjadi APK Android. Seluruh berkas w
 - `.github/workflows/android-apk.yml` (alur kerja GitHub Actions, dijalankan manual).
 - Folder `android/` **tidak masuk Git** (`.gitignore`); dibuat ulang oleh alur kerja tiap build.
 - Capacitor (`@capacitor/*@6`) dipasang hanya di dalam alur kerja dengan `--no-save`, jadi `package.json` dan `package-lock.json` tidak berubah dan build Cloudflare tidak terpengaruh.
+- **Ikon aplikasi** (sejak 2026-12-04): ikon Android jadi ada di `assets/android-res/` (ikon biasa, bulat, dan lapisan depan ikon adaptif untuk lima kepadatan layar, plus warna latar `#0b3b32`). Langkah "Pasang ikon aplikasi" di `android-apk.yml` menyalinnya ke proyek Android yang baru dibuat (setelah `cap add android`, sebelum `cap sync`) dan menggagalkan build bila ada berkas yang tidak ditemukan. Tanpa unduhan atau alat tambahan. Sumbernya `assets/logo-original.png` (logo pemilik, tidak diubah); semua ikon dibuat ulang dengan `python3 scripts/make-icons.py` (butuh Pillow dan numpy). **Belum terbukti di ponsel**: langkah ini baru berjalan saat Actions dijalankan; cek apakah ikon di layar utama dan daftar aplikasi sudah logo buku terbuka dengan tiga garis emas, dan apakah bentuk bulat dan kotak tumpul di launcher tidak memotong logo. Layar pembuka (splash) Capacitor belum diubah.
 
 ## 2. Cara membangun APK
 1. Di GitHub buka repo, tab **Actions**, pilih **Build Android APK**, tekan **Run workflow**.

@@ -1,6 +1,8 @@
-const CACHE = "quran-handsfree-v7";
+const CACHE = "quran-handsfree-v8";
 // Font Qur'an ikut di daftar ini agar langsung tersimpan untuk offline, tidak menunggu dipakai pertama kali.
-const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/quran/content.json", "/fonts/KFGQPC-UthmanicHafs-v2.2.ttf", "/fonts/ScheherazadeNew-Regular.ttf"];
+// Ikon aplikasi (manifest, favicon, apple-touch-icon) juga ikut agar tampil saat offline.
+const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/quran/content.json", "/fonts/KFGQPC-UthmanicHafs-v2.2.ttf", "/fonts/ScheherazadeNew-Regular.ttf",
+  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png", "/icons/apple-touch-icon.png", "/icons/favicon-32.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)));

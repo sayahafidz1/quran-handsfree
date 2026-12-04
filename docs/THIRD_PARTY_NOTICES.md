@@ -90,3 +90,11 @@ Versi sumber, ukuran, dan SHA-256 aset tercatat di
 - **Di mana atribusi ditampilkan**: layar "Tentang & Lisensi" di aplikasi (`index.html`) dan dokumen ini.
 - Cakupan karakter diperiksa 2026-11-26: dari 70 karakter berbeda di `public/quran/content.json`, hanya U+FEFF (karakter tak terlihat, satu kali) yang tidak ada di font; semua huruf dan tanda Arab ada.
 
+
+---
+
+## 7. Logo aplikasi
+
+- **Berkas**: `assets/logo-original.png` (asli, tidak diubah) dan ikon turunannya di `assets/` dan `public/icons/` (dibuat oleh `scripts/make-icons.py`; hanya pemotongan, penempatan di tengah, dan penggantian pita bawah dengan warna latar).
+- **Sumber**: logo disediakan oleh pemilik proyek. Asal-usul gambar dan hak pakainya menjadi tanggung jawab pemilik; dokumen ini tidak mencatat pihak ketiga. Bila gambar dibuat dengan alat AI atau diambil dari sumber lain, pemilik perlu memeriksa ketentuan alat atau sumber itu sebelum rilis publik.
+- **Isi**: gambar tidak memuat tulisan, huruf Arab, atau ayat.
