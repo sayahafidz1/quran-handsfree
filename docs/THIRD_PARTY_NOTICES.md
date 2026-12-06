@@ -62,10 +62,11 @@ Versi sumber, ukuran, dan SHA-256 aset tercatat di
 
 ---
 
-## 4. Tilawa 1.0
+## 4. Tilawa (1.0 di `main`; Tilawa 2 di cabang `tilawa-v2`)
 
-- **Kode**: `@tilawa/core` 1.0.0-rc.1 (MIT) dipasang sebagai alias `tilawa-v1`.
+- **Kode**: `@tilawa/core` (MIT) dipasang sebagai alias `tilawa-v1`: 1.0.0-rc.1 di `main`, 2.0.1 di cabang `tilawa-v2`.
 - **Model**: bobot `spliced-clean` (full) dan `spliced-clean-lite` berlisensi **CC BY 4.0** (model card upstream: "Credit 'Tilawa (tilawa.dev)' and the sources above when you redistribute them"). Berbeda dari NPL-1.2 untuk Zipformer 0.4.0. Model dipakai **tanpa perubahan**. Tautan lisensi: https://creativecommons.org/licenses/by/4.0/
+- **Model Tilawa 2 (cabang `tilawa-v2`)**: `tilawa-v2-full-c16-l128-int8` dan `tilawa-v2-lite-c16-l128-int8`, juga **CC BY 4.0** (model card upstream 2.0.1), dipakai tanpa perubahan. Sumber latih menurut `NOTICE.md` upstream pada tag `v2.0.1` (dibaca dari repo upstream, belum dari paket terpasang): tlog (`tarteel-ai/tlog`, Tarteel, CC-BY-4.0); MIT: `Salama1429/tarteel-ai-everyayah-Quran`, `azizbekphd/ikhlas_recitations`, `obadx/muaalem-annotated-v3`, `obadx/qdat`, `sobolev210/quran-recitation-errors`; CC0-1.0: `fawazahmed0/quran-audio`; Apache-2.0: `rabah2026/Quran-Ayah-Corpus`, `zaibihassan/Quranic-Recitation-Data`; rekaman kontributor tilawa.dev (tidak disebarkan). Referensi `ref-v3` disusun dari teks Tanzil dengan quran-transcript (MIT). Quranic Universal Ayahs dan muaalem tidak disebut sebagai sumber model v2 (berbeda dari 1.0), sehingga teks di layar Tentang & Lisensi dan `public/tilawa-v1/ATTRIBUTION.txt` di cabang ini tidak lagi memuatnya. Teks ini perlu ditinjau pemilik sebelum rilis publik.
 - **Sumber yang atribusinya ikut berlaku** (menurut `NOTICE.md` upstream): tlog (`tarteel-ai/tlog`, Tarteel, CC-BY), Quranic Universal Ayahs (QUD Technologies, CC-BY), muaalem (MIT), quran-transcript (MIT), k2-fsa icefall (Apache-2.0), ONNX Runtime (MIT), dan Tanzil (teks Uthmani rujukan; Tanzil meminta teks direproduksi apa adanya, dikreditkan ke Tanzil, dengan tautan ke https://tanzil.net).
 - **Di mana atribusi ditampilkan**: layar "Tentang & Lisensi" di aplikasi (`index.html`), `public/tilawa-v1/ATTRIBUTION.txt` (ikut terkemas bersama build), serta `NOTICE.md` dan `LICENSE.txt` paket yang disalin `npm run setup:v1` ke `public/tilawa-v1/`. Untuk APK, pastikan layar Tentang & Lisensi tetap ada dan berkas-berkas itu ikut di dalam paket.
 - **Sumber file saat berjalan**: mode `remote` (bawaan) memuat model dari `tilawa.dev` dan WASM dari jsDelivr; mode `local` memuat semuanya dari aplikasi sendiri (lihat `TILAWA_INTEGRATION.md` bagian 6).

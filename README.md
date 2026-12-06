@@ -45,10 +45,10 @@ quran-handsfree/
 │   ├── fonts/               # Font Qur'an Scheherazade New (bawaan sejak 2026-11-26, SIL OFL, OFL.txt) + KFGQPC Hafs (pilihan, bukan OFL; KFGQPC-NOTICE.txt); ikut di cache offline dan di APK
 │   ├── quran/content.json   # Asset teks Quran offline (114 surah)
 │   ├── tilawa/              # Aset runtime Tilawa 0.4.0 (npm run setup; tidak ke Git)
-│   └── tilawa-v1/           # Aset self-host Tilawa 1.0 (npm run setup:v1; hanya ATTRIBUTION.txt di Git)
+│   └── tilawa-v1/           # Aset self-host Tilawa (npm run setup:v1; hanya ATTRIBUTION.txt di Git)
 ├── capacitor.config.json    # Pengaturan APK Android (Capacitor); android/ dibuat oleh GitHub Actions
 ├── .github/workflows/       # android-apk.yml: bangun APK secara manual
-├── scripts/                 # setup-tilawa.mjs (0.4.0) dan setup-tilawa-v1.mjs (1.0)
+├── scripts/                 # setup-tilawa.mjs (0.4.0) dan setup-tilawa-v1.mjs (1.0; di cabang tilawa-v2: Tilawa 2)
 ├── test/                    # Tes murni tanpa browser/model (npm test)
 ├── docs/
 │   ├── ARCHITECTURE.md      # Detail arsitektur & pemisahan layer
@@ -59,7 +59,7 @@ quran-handsfree/
 │   ├── THIRD_PARTY_NOTICES.md # Lisensi & atribusi pihak ketiga
 │   └── TILAWA_INTEGRATION.md  # Spesifikasi teknis integrasi Tilawa
 ├── AGENTS.md                # Panduan & batasan kerja bagi agent pengembang
-├── package.json             # Dependensi (@tilawa/core 0.4.0, tilawa-v1 = @tilawa/core 1.0, onnxruntime-web)
+├── package.json             # Dependensi (@tilawa/core 0.4.0, tilawa-v1 = @tilawa/core 1.0 di main, 2.0.1 di cabang tilawa-v2, onnxruntime-web)
 ├── wrangler.jsonc           # Konfigurasi Cloudflare Workers (deploy otomatis dari main)
 ├── tsconfig.json            # Konfigurasi TypeScript
 ├── vite.config.ts           # Konfigurasi Vite bundler & Worker
@@ -121,8 +121,10 @@ teks display ke `v0.2.0`. Untuk fresh clone, jalankan `npm run setup` setelah
 `npm install`; setup dapat dijalankan ulang dengan aman. Model dan korpus
 Zipformer berlisensi NPL-1.2 (non-komersial/share-alike), bukan MIT.
 
-### 2b. Tilawa 1.0 (engine bawaan)
+### 2b. Tilawa 1.0 (engine bawaan; di cabang `tilawa-v2`: Tilawa 2)
 Jalankan `npm install` lalu `npm run dev`; tidak perlu variabel apa pun. Untuk memakai engine 0.4.0 sebagai gantinya, buat file `.env.local` di folder proyek (tidak ikut Git) berisi `VITE_TILAWA_ENGINE=v0` (dan jalankan langkah 2a). Secara bawaan jalur 1.0 mengunduh model dari internet (lihat `docs/TILAWA_INTEGRATION.md` bagian 6).
+
+**Cabang `tilawa-v2` (percobaan, belum di `main`):** alias `tilawa-v1` menunjuk ke Tilawa 2 (`@tilawa/core@2.0.1`). Setelah berpindah cabang jalankan `npm install` (memperbarui `package-lock.json`) dan, untuk mode tanpa internet, `npm run setup:v1` lagi. Rincian di `docs/TILAWA_INTEGRATION.md` bagian 6 dan `docs/DECISIONS.md` 2026-12-02.
 
 **Tanpa internet (self-host):** jalankan `npm run setup:v1` (mengunduh model 68 MB dan menyalin file WASM ke `public/tilawa-v1/`), tambahkan `VITE_TILAWA_V1_ASSETS=local` ke `.env.local`, lalu `npm run preview:local`. Detail dan batasannya di `docs/TILAWA_INTEGRATION.md` bagian 7. Atribusi CC BY 4.0: `docs/THIRD_PARTY_NOTICES.md` bagian 4.
 

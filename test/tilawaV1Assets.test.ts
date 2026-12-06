@@ -4,7 +4,9 @@ import {
   chooseStartTier,
   createMemoryStorage,
   fallbackTier,
+  isLegacyModelKey,
   localAssetBase,
+  MODEL_CACHE_NAME,
   parseAssetMode,
   parseProviders,
   resolveTier
@@ -69,4 +71,14 @@ test("memory storage stores, lists, replaces and deletes bytes", async () => {
   await storage.delete("a");
   assert.equal(await storage.get("a"), null);
   assert.deepEqual(await storage.keys(), ["b"]);
+});
+
+test("legacy model keys: only the Tilawa 1.0 model files are cleaned from the model cache", () => {
+  assert.equal(MODEL_CACHE_NAME, "tilawa-models");
+  assert.equal(isLegacyModelKey("spliced-clean@1-int8/model.onnx"), true);
+  assert.equal(isLegacyModelKey("spliced-clean-lite@1-int8/model.onnx"), true);
+  assert.equal(isLegacyModelKey("tilawa-v2-full-c16-l128-int8@1/model.onnx"), false);
+  assert.equal(isLegacyModelKey("tilawa-v2-lite-c16-l128-int8@1/model.onnx"), false);
+  assert.equal(isLegacyModelKey("reference/ref-v3.json"), false);
+  assert.equal(isLegacyModelKey(""), false);
 });
