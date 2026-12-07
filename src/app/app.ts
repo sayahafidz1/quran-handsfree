@@ -1,7 +1,8 @@
 import { MicrophoneCapture } from "../audio/MicrophoneCapture.ts";
 import { InactivityTimer } from "./reading/InactivityTimer.ts";
 import { createListenGate } from "./listenGate.ts";
-import { createReadingLog, describeRecognitionEvent, describeSessionChange } from "./readingLog.ts";
+import { createReadingLog, describeRecognitionEvent, describeSessionChange, describeVoiceChange } from "./readingLog.ts";
+import { createVoiceTracker, rootMeanSquare } from "../audio/voiceActivity.ts";
 import { getLastReadVerse } from "./focusVerse.ts";
 import { createModelReadyFlag } from "./modelReadyFlag.ts";
 import { ARABIC_FONTS, createArabicFont, type ArabicFontId } from "./arabicFont.ts";
@@ -193,6 +194,17 @@ export function initApp(): void {
   function logEvent(text: string | null): void {
     if (text) readingLog.add(performance.now(), text);
   }
+  // Diagnosis only: marks when the voice starts/stops so the engine's delay can be read from the log.
+  // It must never get in the way of recognition, hence the try/catch and that it runs after feed().
+  const voiceTracker = createVoiceTracker();
+  function trackVoice(samples: Float32Array): void {
+    try {
+      const change = voiceTracker.feed(rootMeanSquare(samples), performance.now(), (samples.length / 16_000) * 1000);
+      if (change) readingLog.add(change.at, describeVoiceChange(change));
+    } catch {
+      // diagnosis must never break listening
+    }
+  }
   let previousLogged: ReadingSessionSnapshot | null = null;
   readingSession.subscribe((snapshot) => {
     logEvent(describeSessionChange(previousLogged, snapshot));
@@ -311,7 +323,11 @@ export function initApp(): void {
 
   async function startListening(): Promise<void> {
     if (listening || !ready) return;
-    await microphone.start((samples) => recognition.feed(samples));
+    voiceTracker.reset();
+    await microphone.start((samples) => {
+      recognition.feed(samples);
+      trackVoice(samples);
+    });
     readingSession.resumeListening();
     recognition.reset();
     listening = true;
