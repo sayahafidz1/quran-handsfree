@@ -26,8 +26,17 @@ function compareReferences(a: AyahReference, b: AyahReference): number {
   return a.surah - b.surah || a.ayah - b.ayah;
 }
 
-function toWords(text: string): QuranWord[] {
-  return text.trim() ? text.trim().split(/\s+/).map((word, index) => ({ index, text: word })) : [];
+const HAS_LETTER = /\p{L}/u;
+
+/**
+ * Splits an ayah into the tokens that are shown. Only tokens with a letter are words and are numbered; a token
+ * without letters (the hizb mark, a waqf sign) is a sign with index -1. The recognition engine does not count signs,
+ * so its word numbers (cursor, matched words) must line up with `index`, not with the position in this array.
+ */
+export function toWords(text: string): QuranWord[] {
+  const tokens = text.trim() ? text.trim().split(/\s+/) : [];
+  let next = 0;
+  return tokens.map((token): QuranWord => (HAS_LETTER.test(token) ? { index: next++, text: token } : { index: -1, text: token, sign: true }));
 }
 
 export class OfflineQuranContentProvider implements QuranContentProvider {

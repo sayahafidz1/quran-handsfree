@@ -4,8 +4,14 @@ export interface AyahReference {
 }
 
 export interface QuranWord {
+  /**
+   * Position among the recited words of the ayah, zero-based. This is the numbering of the recognition engine, which
+   * does not count signs. A sign has index -1 (see `sign`).
+   */
   index: number;
   text: string;
+  /** True for a token without letters (the hizb mark, a waqf sign): shown, but never a word the reader says. */
+  sign?: true;
 }
 
 export interface QuranAyah extends AyahReference {

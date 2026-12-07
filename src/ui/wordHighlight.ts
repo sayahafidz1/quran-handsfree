@@ -4,8 +4,17 @@ import type { QuranWord } from "../quran/content/types.ts";
 export type QuranWordHighlight = "passed" | "current" | "upcoming" | "skipped" | "next";
 
 /**
+ * A sign (the hizb mark, a waqf sign) is not recited and has no engine position, so it is never current, next or
+ * skipped. It only follows the word before it: muted once that word is passed, otherwise as plain text.
+ */
+export function getSignHighlight(previousWord: QuranWordHighlight | null): QuranWordHighlight {
+  return previousWord === "passed" ? "passed" : "upcoming";
+}
+
+/**
  * `progress.wordIndex` is the zero-based alignment cursor reported by Tilawa and
- * `QuranWord.index` is zero-based as well, so they compare directly. Words with an
+ * `QuranWord.index` is zero-based as well, so they compare directly (both count only recited words, never signs;
+ * signs are handled by `getSignHighlight`). Words with an
  * `ok`/`unsure` verdict (`matchedIndices`) and words before the cursor are passed.
  * Once the last word has a verdict, the whole ayah is passed. Words in `skipped` (never recognized
  * although the reader went past them) are always "skipped".

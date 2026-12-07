@@ -3,7 +3,7 @@ import { getFocusVerse } from "../app/focusVerse.ts";
 import type { QuranContentProvider } from "../quran/content/index.ts";
 import type { QuranAyah } from "../quran/content/types.ts";
 import { getReadingStatus } from "./readingStatus.ts";
-import { getWordHighlight } from "./wordHighlight.ts";
+import { getSignHighlight, getWordHighlight, type QuranWordHighlight } from "./wordHighlight.ts";
 
 const MANUAL_SCROLL_SUSPENSION_MS = 1800;
 
@@ -149,12 +149,17 @@ export class QuranReader {
     article.setAttribute("dir", "rtl");
     const text = document.createElement("p");
     text.className = "arabic-text";
+    let previousWord: QuranWordHighlight | null = null;
     ayah.words.forEach((word, index) => {
       if (index > 0) text.append(" ");
       const wordElement = document.createElement("span");
-      const highlight = ayah.ayah === activeAyah ? getWordHighlight(word, progress, skipped, progress === null) : getWordHighlight(word, null, skipped);
-      wordElement.className = `quran-word quran-word-${highlight}`;
-      wordElement.dataset.wordIndex = String(word.index);
+      // Signs (hizb mark, waqf signs) are shown but have no engine position: only recited words get a state.
+      const highlight = word.sign
+        ? getSignHighlight(previousWord)
+        : ayah.ayah === activeAyah ? getWordHighlight(word, progress, skipped, progress === null) : getWordHighlight(word, null, skipped);
+      if (!word.sign) previousWord = highlight;
+      wordElement.className = word.sign ? `quran-word quran-sign quran-word-${highlight}` : `quran-word quran-word-${highlight}`;
+      if (!word.sign) wordElement.dataset.wordIndex = String(word.index);
       wordElement.textContent = word.text;
       if (highlight === "current") wordElement.setAttribute("aria-current", "true");
       if (highlight === "skipped") wordElement.title = "Kata ini terlewat";
