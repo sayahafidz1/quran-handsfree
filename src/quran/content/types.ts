@@ -10,8 +10,13 @@ export interface QuranWord {
    */
   index: number;
   text: string;
-  /** True for a token without letters (the hizb mark, a waqf sign): shown, but never a word the reader says. */
+  /**
+   * True for a token that is shown but not counted by the engine: the hizb mark, a waqf sign, or the basmalah written
+   * in front of ayah 1.
+   */
   sign?: true;
+  /** Number of engine words this token covers when it is more than one (`index` is the first of them). */
+  span?: number;
 }
 
 export interface QuranAyah extends AyahReference {

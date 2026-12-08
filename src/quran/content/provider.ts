@@ -28,15 +28,33 @@ function compareReferences(a: AyahReference, b: AyahReference): number {
 
 const HAS_LETTER = /\p{L}/u;
 
+/** Ayah 1 of every surah except 1 (the basmalah is the ayah itself) and 9 (none) starts with these tokens. */
+const BASMALAH_TOKENS = 4;
+
 /**
- * Splits an ayah into the tokens that are shown. Only tokens with a letter are words and are numbered; a token
- * without letters (the hizb mark, a waqf sign) is a sign with index -1. The recognition engine does not count signs,
- * so its word numbers (cursor, matched words) must line up with `index`, not with the position in this array.
+ * Shown tokens that the engine counts as two words ("ba'da ma" written together). Key: surah:ayah, value: position of
+ * the token among all shown tokens (signs included). Found by comparing every ayah with the engine's ref-v3.
  */
-export function toWords(text: string): QuranWord[] {
+const DOUBLE_WORDS: Record<string, number> = { "2:181": 2, "8:6": 3, "13:37": 8 };
+
+/**
+ * Splits an ayah into the tokens that are shown, numbered the way the recognition engine counts words, so its word
+ * numbers (cursor, matched words) line up with `index`, not with the position in this array. Not counted (index -1,
+ * `sign`): tokens without letters (the hizb mark, a waqf sign) and, when `reference` is ayah 1 of a surah other than
+ * 1 and 9, the basmalah written in front of it. A token the engine counts as two words gets `span: 2`.
+ */
+export function toWords(text: string, reference?: AyahReference): QuranWord[] {
   const tokens = text.trim() ? text.trim().split(/\s+/) : [];
+  const basmalah = reference && reference.ayah === 1 && reference.surah !== 1 && reference.surah !== 9 ? BASMALAH_TOKENS : 0;
+  const double = reference ? DOUBLE_WORDS[`${reference.surah}:${reference.ayah}`] : undefined;
   let next = 0;
-  return tokens.map((token): QuranWord => (HAS_LETTER.test(token) ? { index: next++, text: token } : { index: -1, text: token, sign: true }));
+  return tokens.map((token, position): QuranWord => {
+    if (position < basmalah || !HAS_LETTER.test(token)) return { index: -1, text: token, sign: true };
+    const word: QuranWord = { index: next, text: token };
+    if (position === double) word.span = 2;
+    next += word.span ?? 1;
+    return word;
+  });
 }
 
 export class OfflineQuranContentProvider implements QuranContentProvider {
@@ -55,7 +73,7 @@ export class OfflineQuranContentProvider implements QuranContentProvider {
             surah: source.number,
             ayah: ayah.ayah,
             text: ayah.text.replace(/^\uFEFF/, ""),
-            words: toWords(ayah.text.replace(/^\uFEFF/, ""))
+            words: toWords(ayah.text.replace(/^\uFEFF/, ""), { surah: source.number, ayah: ayah.ayah })
           }));
         return {
           number: source.number,
