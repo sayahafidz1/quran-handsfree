@@ -15,7 +15,7 @@ Aplikasi web yang sama dibungkus Capacitor menjadi APK Android. Seluruh berkas w
 2. Pilih model: `lite` (25 MB, untuk ponsel dengan RAM kecil), `full` (68 MB), atau `both` (dua APK).
 3. Tunggu sampai hijau (beberapa menit). Buka hasil run, bagian **Artifacts**, unduh `quran-handsfree-apk-lite` dan/atau `quran-handsfree-apk-full` (berkas zip berisi APK; hasil disimpan 7 hari).
 4. Ekstrak zip, kirim APK ke ponsel, lalu pasang (izinkan "Pasang aplikasi dari sumber tidak dikenal" untuk aplikasi yang membukanya).
-5. Ini APK **debug**: tidak untuk Play Store, tetapi cukup untuk uji. Memasang ulang APK yang lebih baru menimpa yang lama selama ID paketnya sama.
+5. Ini APK **debug** (pilihan `sign` = `no`, bawaan): tidak untuk Play Store, tetapi cukup untuk uji. Tanda tangan debug berbeda di tiap build, jadi APK debug yang baru bisa gagal menimpa yang lama; uninstall dulu. Untuk APK yang dibagikan, pakai APK bertanda tangan (bagian 6).
 
 Bila build gagal, buka langkah yang merah di halaman run, salin log-nya, dan kirimkan untuk diperbaiki.
 
@@ -45,3 +45,21 @@ Catat jenis ponsel, versi Android, dan versi Android System WebView (Pengaturan,
 - Perintah suara offline di APK membutuhkan langkah terpisah (plugin pengenal suara Android), dengan persetujuan tersendiri. Prioritas rendah (pemilik, 2026-11-25): untuk sementara kartunya disembunyikan di APK. Analisis opsi ada di `DECISIONS.md` 2026-11-25 (Perintah Suara di APK).
 - Service worker tetap terdaftar di dalam APK; efeknya belum diamati. Tidak mengganggu asetnya, karena semua berasal dari dalam aplikasi.
 - Push berkas `.github/workflows/` dari sesi pengembangan bisa ditolak GitHub (izin token). Bila terjadi, berkas ditambahkan lewat web GitHub (Add file).
+
+## 6. APK bertanda tangan (sejak 2026-12-17)
+APK yang dibagikan ke orang lain ditandatangani **satu kunci tetap milik pemilik**. Dengan kunci yang sama dan `versionCode` yang naik, APK baru **menimpa** yang lama tanpa uninstall. Kunci ini tidak ada di repo dan tidak boleh hilang: kalau hilang, semua pengguna harus uninstall dan memasang ulang (kunci tidak bisa diganti sesudah APK beredar).
+
+**Kunci (sekali saja, di PC pemilik, di luar repo).** Dibuat dengan `keytool -genkeypair -v -keystore quran-handsfree.jks -alias qhf -keyalg RSA -keysize 2048 -validity 10000 -storetype PKCS12` (JDK 17). Di PKCS12 kata sandi kunci sama dengan kata sandi berkas. Catat baris **SHA256** dari `keytool -list -v -keystore quran-handsfree.jks`. Berkas `.jks` dicadangkan minimal di dua tempat terpisah (bukan hanya satu drive); kata sandinya di pengelola kata sandi, tidak di tempat yang sama dengan berkasnya. `.gitignore` menolak `*.jks` dan `*.keystore`.
+
+**Empat rahasia GitHub** (Settings, Secrets and variables, Actions): `QHF_KEYSTORE_BASE64` (isi berkas `.jks` dalam base64; di PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("D:\AI\keys\quran-handsfree.jks")) | Set-Clipboard`, lalu tempel; jalur harus lengkap), `QHF_KEYSTORE_PASSWORD`, `QHF_KEY_ALIAS` (`qhf`), `QHF_KEY_PASSWORD` (sama dengan kata sandi berkas).
+
+**Membangun.** Actions, **Build Android APK**, Run workflow: pilih model (`lite`, `full`, atau `both`) dan **sign = yes**. Hasilnya artifact `quran-handsfree-apk-<tier>-signed` berisi `quran-handsfree-<tier>-signed.apk` (disimpan 7 hari; simpan sendiri salinannya). Alur kerja: periksa rahasia (berhenti dengan pesan jelas bila ada yang kosong), atur `versionCode` = nomor run dan `versionName` = `1.0.<nomor run>`, `assembleRelease`, `zipalign`, `apksigner sign`, `apksigner verify` dan cetak **certificate SHA-256 digest**. Cocokkan angka itu dengan SHA256 yang dicatat (tanpa titik dua, huruf besar atau kecil sama saja); bila berbeda, kunci yang dipakai bukan yang dimaksud. Berkas kunci ditulis ke folder sementara runner, dihapus walau build gagal, dan tidak ikut diunggah. Kata sandi hanya lewat variabel lingkungan, tidak di baris perintah.
+
+**Catatan**
+- APK bertanda tangan **tidak bisa menimpa APK debug lama**: pemasangan pertama perlu uninstall dulu (data aplikasi seperti bookmark ikut hilang). Sesudahnya, pembaruan menimpa langsung.
+- `versionCode` memakai nomor run alur kerja. Jangan mengganti nama atau membuat ulang alur kerja ini (nomor run akan mulai dari 1 lagi dan APK baru dianggap lebih lama).
+- Android bisa menampilkan peringatan sumber tidak dikenal; itu normal di luar Play Store. Bukan untuk Play Store (itu butuh AAB dan akun pengembang).
+- Belum dijalankan: alur kerja ini diperiksa lewat tes teks (`test/apkSigning.test.ts`) dan YAML, bukan lewat build sungguhan. Run pertama harus dilihat pemilik (lihat "Uji run pertama" di bawah). Opsi APK `remote` (model diunduh saat pertama dibuka) belum ada dan belum diuji di WebView.
+- Cek pembaruan dari dalam aplikasi belum dikerjakan (HOLD, tempat unduhan belum diputuskan).
+
+**Uji run pertama (pemilik).** (1) Run dengan `sign=yes` dan `lite`: langkah "Periksa rahasia tanda tangan" hijau. (2) "Tanda tangani APK" hijau dan mencetak `Verifies` serta `certificate SHA-256 digest`. (3) Digest sama dengan SHA256 kunci. (4) Uninstall APK lama, pasang APK bertanda tangan, jalankan daftar uji bagian 4. (5) Jalankan lagi (run kedua), pasang **tanpa uninstall**: harus menimpa. (6) Bila gagal, salin log langkah yang merah (kata sandi tidak tercetak).

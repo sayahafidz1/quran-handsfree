@@ -1,6 +1,7 @@
 # Percobaan APK Android (jalur WebView + Capacitor). Dijalankan manual dari tab Actions.
 # Kode aplikasi tidak diubah: Capacitor dipasang hanya di sini (--no-save), jadi package.json dan
 # package-lock.json tetap sama. Folder android/ dibuat ulang tiap build dan tidak masuk Git.
+# APK bertanda tangan (pilihan sign=yes) memakai empat rahasia GitHub QHF_*; lihat docs/ANDROID_APK.md bagian 6.
 # Penjelasan lengkap: docs/ANDROID_APK.md
 name: Build Android APK
 
@@ -15,6 +16,13 @@ on:
           - lite
           - full
           - both
+      sign:
+        description: "Tanda tangani APK dengan kunci pemilik (perlu 4 rahasia QHF_* di Settings > Secrets)"
+        type: choice
+        default: "no"
+        options:
+          - "no"
+          - "yes"
 
 permissions:
   contents: read
@@ -64,6 +72,35 @@ jobs:
       - name: Buat proyek Android
         run: npx cap add android
 
+      - name: Periksa rahasia tanda tangan
+        if: inputs.sign == 'yes'
+        env:
+          QHF_KEYSTORE_BASE64: ${{ secrets.QHF_KEYSTORE_BASE64 }}
+          QHF_KEYSTORE_PASSWORD: ${{ secrets.QHF_KEYSTORE_PASSWORD }}
+          QHF_KEY_ALIAS: ${{ secrets.QHF_KEY_ALIAS }}
+          QHF_KEY_PASSWORD: ${{ secrets.QHF_KEY_PASSWORD }}
+        run: |
+          for name in QHF_KEYSTORE_BASE64 QHF_KEYSTORE_PASSWORD QHF_KEY_ALIAS QHF_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "Rahasia $name kosong atau belum dibuat (Settings > Secrets and variables > Actions)."
+              exit 1
+            fi
+          done
+          echo "Keempat rahasia tanda tangan ada."
+
+      - name: Atur versi APK bertanda tangan
+        # versionCode naik di tiap run, supaya APK berikutnya dikenali Android sebagai pembaruan.
+        # Dibatasi pada APK bertanda tangan; APK debug tidak diubah.
+        if: inputs.sign == 'yes'
+        working-directory: android
+        run: |
+          GRADLE=app/build.gradle
+          grep -q 'versionCode 1$' "$GRADLE" || { echo "versionCode bawaan tidak ditemukan di $GRADLE"; exit 1; }
+          grep -q 'versionName "1.0"' "$GRADLE" || { echo "versionName bawaan tidak ditemukan di $GRADLE"; exit 1; }
+          sed -i 's/versionCode 1$/versionCode ${{ github.run_number }}/' "$GRADLE"
+          sed -i 's/versionName "1.0"/versionName "1.0.${{ github.run_number }}"/' "$GRADLE"
+          grep -E 'versionCode|versionName' "$GRADLE"
+
       - name: Pasang ikon aplikasi
         # Ikon Android sudah jadi di assets/android-res (dibuat dari assets/logo-original.png oleh
         # scripts/make-icons.py). Disalin ke proyek yang baru dibuat; tanpa unduhan atau alat tambahan.
@@ -85,17 +122,70 @@ jobs:
         run: npx cap sync android
 
       - name: Bangun APK debug
+        if: inputs.sign != 'yes'
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Beri nama APK
+        if: inputs.sign != 'yes'
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk "quran-handsfree-${{ matrix.tier }}.apk"
           ls -lh "quran-handsfree-${{ matrix.tier }}.apk"
 
       - uses: actions/upload-artifact@v4
+        if: inputs.sign != 'yes'
         with:
           name: quran-handsfree-apk-${{ matrix.tier }}
           path: quran-handsfree-${{ matrix.tier }}.apk
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Bangun APK release (belum bertanda tangan)
+        if: inputs.sign == 'yes'
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Tanda tangani APK
+        # Kunci ditulis ke folder sementara runner (di luar proyek dan di luar berkas yang diunggah) dan dihapus
+        # di langkah berikutnya. Kata sandi hanya lewat variabel lingkungan (env:), tidak pernah di baris perintah.
+        if: inputs.sign == 'yes'
+        env:
+          QHF_KEYSTORE_BASE64: ${{ secrets.QHF_KEYSTORE_BASE64 }}
+          QHF_KEYSTORE_PASSWORD: ${{ secrets.QHF_KEYSTORE_PASSWORD }}
+          QHF_KEY_ALIAS: ${{ secrets.QHF_KEY_ALIAS }}
+          QHF_KEY_PASSWORD: ${{ secrets.QHF_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          BUILD_TOOLS="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
+          echo "build-tools: $BUILD_TOOLS"
+          KEYSTORE="$RUNNER_TEMP/qhf.jks"
+          UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          test -f "$UNSIGNED" || { echo "APK release tidak ditemukan"; ls -R android/app/build/outputs/apk || true; exit 1; }
+          echo "$QHF_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          # zipalign harus sebelum apksigner (tanda tangan v2 memeriksa isi berkas yang sudah rata).
+          "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$QHF_KEY_ALIAS" \
+            --ks-pass env:QHF_KEYSTORE_PASSWORD \
+            --key-pass env:QHF_KEY_PASSWORD \
+            --out "quran-handsfree-${{ matrix.tier }}-signed.apk" \
+            "$RUNNER_TEMP/aligned.apk"
+          # Cocokkan "certificate SHA-256 digest" di bawah dengan SHA256 kunci yang Anda catat (tanpa titik dua).
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "quran-handsfree-${{ matrix.tier }}-signed.apk" \
+            | grep -E 'Verifies|Verified using|certificate SHA-256 digest'
+          ls -lh "quran-handsfree-${{ matrix.tier }}-signed.apk"
+
+      - name: Hapus kunci sementara
+        if: always() && inputs.sign == 'yes'
+        run: rm -f "$RUNNER_TEMP/qhf.jks" "$RUNNER_TEMP/aligned.apk"
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.sign == 'yes'
+        with:
+          name: quran-handsfree-apk-${{ matrix.tier }}-signed
+          path: quran-handsfree-${{ matrix.tier }}-signed.apk
           retention-days: 7
           if-no-files-found: error

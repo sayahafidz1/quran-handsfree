@@ -20,3 +20,7 @@ public/tilawa-v1/*
 
 # Proyek Android dibuat ulang oleh GitHub Actions (lihat docs/ANDROID_APK.md); jangan di-commit
 /android/
+
+# Kunci tanda tangan APK: jangan pernah di-commit (kunci asli ada di luar repo dan di rahasia GitHub QHF_*)
+*.jks
+*.keystore
