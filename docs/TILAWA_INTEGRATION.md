@@ -94,6 +94,8 @@ Zipformer tunduk pada NPL-1.2, bukan MIT; lihat
 
 ## 6. Jalur Tilawa (alias `tilawa-v1`)
 
+**Pembaruan 2026-12-22 (cabang `tilawa-core-2-5`)**: alias `tilawa-v1` -> `@tilawa/core@2.5.0`, model v3 (`tilawa-v3-{full,lite}-c16-l256-int8`, alamat dasar `https://tilawa.dev/v3/`, `models: "v3"` eksplisit di worker; alamat `/v2/` sudah 404). Ukuran: `full` 68.114.094 byte, `lite` 24.869.045 byte. Rincian dan alasan: `DECISIONS.md` 2026-12-22. Teks lama di bawah (Tilawa 2.0.1, `/v2/`) menggambarkan cabang `tilawa-v2`.
+
 **Cabang `tilawa-v2` (2026-12-02, belum digabung ke `main`)**: alias `tilawa-v1` diarahkan ke Tilawa 2 (`@tilawa/core@2.0.1`). Nama alias, folder `public/tilawa-v1/`, worker `recognition.v1.worker.ts`, dan variabel `VITE_TILAWA_V1_*` sengaja tidak diganti supaya perubahan kecil; ganti nama baru dipertimbangkan bila v2 dipakai di `main`. Selama belum digabung, `main` memakai `rc.1` dan teks "Tilawa 1.0" di bagian ini menggambarkan `main`. Alasan dan keputusan: `DECISIONS.md` 2026-12-02.
 
 Jalur ini sudah dipakai di **produksi Cloudflare**, tetapi masih dievaluasi (ketepatan `lite`, cadangan di ponsel lain); jalur ini bawaan kode sejak 2026-11-23 (lihat bagian 0). Untuk memakai 0.4.0, isi `VITE_TILAWA_ENGINE=v0`.

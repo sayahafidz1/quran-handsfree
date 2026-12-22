@@ -4,7 +4,7 @@
 import * as ort from "onnxruntime-web/all";
 import { createTilawa } from "tilawa-v1/web";
 import { SessionEndedError } from "tilawa-v1";
-import type { EngineEvent, ReferenceAssetV3, Tilawa, TilawaSession } from "tilawa-v1";
+import type { EngineEvent, ModelSet, ReferenceAssetV3, Tilawa, TilawaSession } from "tilawa-v1";
 import referenceUrl from "tilawa-v1/assets/ref-v3.json?url";
 import type { RecognitionEvent } from "../recognition/types";
 import type { TilawaWorkerCommand } from "../recognition/tilawa/types";
@@ -23,6 +23,8 @@ import {
   type V1Tier
 } from "../recognition/tilawa/v1Assets";
 
+// Pin the model set: the package default is "v3" today, but an explicit value keeps a library update from swapping models under the reference.
+const TILAWA_MODEL_SET: ModelSet = "v3";
 const SAMPLE_RATE = 16000;
 
 let tilawa: Tilawa | null = null;
@@ -57,9 +59,9 @@ async function saveLitePreference(): Promise<void> {
 }
 
 /**
- * Tilawa 2 uses other model ids than Tilawa 1.0, and the SDK only replaces older versions of the same id, so a
- * browser that ran 1.0 still holds its model (68 MB or 25 MB) in the model cache. Delete those files; the
- * Tilawa 2 files and anything else in the cache stay.
+ * The v3 models use other ids than Tilawa 1.0 and the 2.0 set, and the SDK only replaces older versions of the same
+ * id, so a browser that ran an older build still holds that model (68 MB or 25 MB) in the model cache. Delete
+ * those files; the v3 files and anything else in the cache stay.
  */
 async function removeLegacyModels(): Promise<void> {
   try {
@@ -76,13 +78,13 @@ async function removeLegacyModels(): Promise<void> {
 function reportProgress(progress: { stage: string; fraction: number; fromCache: boolean }): void {
   if (progress.stage !== "model") return;
   const percent = Math.round(progress.fraction * 100);
-  post({ type: "loading_status", message: `Model Tilawa 2: ${percent}%${progress.fromCache ? " (dari cache)" : ""}` });
+  post({ type: "loading_status", message: `Model Tilawa: ${percent}%${progress.fromCache ? " (dari cache)" : ""}` });
 }
 
 async function initialize(): Promise<void> {
-  post({ type: "loading_status", message: "Memuat referensi Al-Qur'an Tilawa 2…" });
+  post({ type: "loading_status", message: "Memuat referensi Al-Qur'an Tilawa…" });
   const response = await fetch(referenceUrl);
-  if (!response.ok) throw new Error(`Referensi Tilawa 2 gagal dimuat (${response.status}).`);
+  if (!response.ok) throw new Error(`Referensi Tilawa gagal dimuat (${response.status}).`);
   const reference = (await response.json()) as ReferenceAssetV3;
 
   // Words per ayah (Uthmani, from the same reference the engine uses), for total_words and verse_text.
@@ -98,9 +100,10 @@ async function initialize(): Promise<void> {
     if (mode === "local") {
       // Self-hosted: model and onnxruntime-web files come from this app's own origin (`npm run setup:v1`),
       // the reference is bundled, and nothing is kept in the browser cache.
-      post({ type: "loading_status", message: "Memuat model Tilawa 2 dari aplikasi (tanpa internet)…" });
+      post({ type: "loading_status", message: "Memuat model Tilawa dari aplikasi (tanpa internet)…" });
       tilawa = await createTilawa({
         tier,
+        models: TILAWA_MODEL_SET,
         reference,
         providers,
         assetBase: localAssetBase(self.location.origin, import.meta.env.BASE_URL),
@@ -113,9 +116,9 @@ async function initialize(): Promise<void> {
       const ortVersion = (ort.env as { versions?: { web?: string } }).versions?.web;
       const wasmPaths = ortVersion ? `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ortVersion}/dist/` : undefined;
       await removeLegacyModels();
-      post({ type: "loading_status", message: "Memuat model Tilawa 2 (unduhan pertama bisa besar)…" });
+      post({ type: "loading_status", message: "Memuat model Tilawa (unduhan pertama bisa besar)…" });
       const load = (useTier: V1Tier) =>
-        createTilawa({ tier: useTier, reference, providers, wasmPaths, onProgress: reportProgress });
+        createTilawa({ tier: useTier, models: TILAWA_MODEL_SET, reference, providers, wasmPaths, onProgress: reportProgress });
       // A device that already fell back to the lite model keeps using it (no failing full attempt at every launch).
       const startTier = chooseStartTier(mode, tier, await readLitePreference());
       try {

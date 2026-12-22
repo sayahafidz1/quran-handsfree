@@ -26,3 +26,9 @@ test("the worker loads the ref-v3 reference that matches the v3 models", () => {
   assert.match(worker, /tilawa-v1\/assets\/ref-v3\.json\?url/);
   assert.doesNotMatch(worker, /ref-v2/);
 });
+
+test("the worker pins the v3 model set in both asset modes", () => {
+  const worker = read("src/workers/recognition.v1.worker.ts");
+  assert.match(worker, /const TILAWA_MODEL_SET: ModelSet = "v3";/);
+  assert.equal(worker.match(/models: TILAWA_MODEL_SET/g)?.length, 2);
+});
