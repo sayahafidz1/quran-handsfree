@@ -47,6 +47,7 @@ quran-handsfree/
 │   ├── tilawa/              # Aset runtime Tilawa 0.4.0 (npm run setup; tidak ke Git)
 │   └── tilawa-v1/           # Aset self-host Tilawa (npm run setup:v1; hanya ATTRIBUTION.txt di Git)
 ├── capacitor.config.json    # Pengaturan APK Android (Capacitor); android/ dibuat oleh GitHub Actions
+├── .claude/skills/          # Skill untuk Claude Code: antislop (6 skill, UI dan teks) dan ponytail (kode ringkas)
 ├── .github/workflows/       # android-apk.yml: bangun APK secara manual
 ├── scripts/                 # setup-tilawa.mjs (0.4.0) dan setup-tilawa-v1.mjs (1.0; di cabang tilawa-v2: Tilawa 2)
 ├── test/                    # Tes murni tanpa browser/model (npm test)
