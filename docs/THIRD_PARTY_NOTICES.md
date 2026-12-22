@@ -99,3 +99,13 @@ Versi sumber, ukuran, dan SHA-256 aset tercatat di
 - **Berkas**: `assets/logo-original.png` (asli, tidak diubah) dan ikon turunannya di `assets/` dan `public/icons/` (dibuat oleh `scripts/make-icons.py`; hanya pemotongan, penempatan di tengah, dan penggantian pita bawah dengan warna latar).
 - **Sumber**: logo disediakan oleh pemilik proyek. Asal-usul gambar dan hak pakainya menjadi tanggung jawab pemilik; dokumen ini tidak mencatat pihak ketiga. Bila gambar dibuat dengan alat AI atau diambil dari sumber lain, pemilik perlu memeriksa ketentuan alat atau sumber itu sebelum rilis publik.
 - **Isi**: gambar tidak memuat tulisan, huruf Arab, atau ayat.
+
+---
+
+## 8. Skill agent di `.claude/skills/`
+
+Berkas panduan untuk Claude Code. Tidak ikut ke dalam aplikasi web maupun APK. Disalin pada 2026-12-22 dari repository `umkm-saas` (commit `56dfebf`).
+
+- **antislop** 4.1.1 (6 skill): https://github.com/miqdadbadjuber/anti-slop. Salinan ini tidak menyertakan berkas lisensi untuk antislop sendiri.
+- **Referensi di `antislop-ui` dan `antislop-human`**: diadaptasi dari `web-quality-skills` karya Addy Osmani, lisensi MIT. Teks lisensi ada di `LICENSE-web-quality-skills` pada kedua folder.
+- **ponytail**: tertulis MIT di `SKILL.md`; salinan ini tidak menyertakan teks lisensinya. Paragraf batas di awal berkas diubah untuk repository ini.
