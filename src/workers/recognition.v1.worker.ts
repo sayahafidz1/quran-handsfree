@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// Worker for the Tilawa engine behind the alias `tilawa-v1` (now @tilawa/core 2.x, Tilawa 2 models and ref-v3).
+// Worker for the Tilawa engine behind the alias `tilawa-v1` (now @tilawa/core 2.5, v3 models and ref-v3).
 // The 0.4.0 worker is untouched.
 import * as ort from "onnxruntime-web/all";
 import { createTilawa } from "tilawa-v1/web";
