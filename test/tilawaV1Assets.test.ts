@@ -77,8 +77,10 @@ test("legacy model keys: only the Tilawa 1.0 model files are cleaned from the mo
   assert.equal(MODEL_CACHE_NAME, "tilawa-models");
   assert.equal(isLegacyModelKey("spliced-clean@1-int8/model.onnx"), true);
   assert.equal(isLegacyModelKey("spliced-clean-lite@1-int8/model.onnx"), true);
-  assert.equal(isLegacyModelKey("tilawa-v2-full-c16-l128-int8@1/model.onnx"), false);
-  assert.equal(isLegacyModelKey("tilawa-v2-lite-c16-l128-int8@1/model.onnx"), false);
+  assert.equal(isLegacyModelKey("tilawa-v2-full-c16-l128-int8@1/model.onnx"), true);
+  assert.equal(isLegacyModelKey("tilawa-v2-lite-c16-l128-int8@1/model.onnx"), true);
+  assert.equal(isLegacyModelKey("tilawa-v3-full-c16-l256-int8@1/model.onnx"), false);
+  assert.equal(isLegacyModelKey("tilawa-v3-lite-c16-l256-int8@1/model.onnx"), false);
   assert.equal(isLegacyModelKey("reference/ref-v3.json"), false);
   assert.equal(isLegacyModelKey(""), false);
 });

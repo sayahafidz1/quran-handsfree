@@ -1,31 +1,31 @@
 #!/usr/bin/env node
 // Fills public/tilawa-v1/ so the Tilawa path can run with no internet at all
 // (VITE_TILAWA_ENGINE=v1 + VITE_TILAWA_V1_ASSETS=local). Run `npm install` first.
-// The folder and variable names keep "v1" (the alias `tilawa-v1`); the files it holds are Tilawa 2 (@tilawa/core 2.0.1).
+// The folder and variable names keep "v1" (the alias `tilawa-v1`); the files it holds are Tilawa 2.5 with the v3 models (@tilawa/core 2.5.0).
 //
 //   npm run setup:v1                 model "full" (68 MB) + onnxruntime-web files + licence notices
 //   npm run setup:v1 -- --tier=lite  model "lite" (25 MB) instead
 //   npm run setup:v1 -- --tier=both  both models
 //
-// The model paths, sizes and SHA-256 values below are the ones in @tilawa/core 2.0.1's own model registry
-// (packages/tilawa-core/src/models-v2.json, identical to the model card; checked 2026-12-02). Layout matches
-// https://tilawa.dev/v2/, which is what the SDK expects for `assetBase`. The reference (ref-v3) is bundled by the app.
+// The model paths, sizes and SHA-256 values below are the ones in @tilawa/core 2.5.0's own model registry
+// (node_modules/tilawa-v1/dist/models-v3.json; checked 2026-12-22). Layout matches
+// https://tilawa.dev/v3/, which is what the SDK expects for `assetBase`. The reference (ref-v3) is bundled by the app.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SOURCE = "https://tilawa.dev/v2/";
+const SOURCE = "https://tilawa.dev/v3/";
 const MODELS = {
   full: {
-    path: "models/tilawa-v2-full-c16-l128-int8/1/model.onnx",
-    bytes: 67805289,
-    sha256: "755f72bd74d7a1867823ad1a5849c04439454a0fbf571713a49168a01c157f8a",
+    path: "models/tilawa-v3-full-c16-l256-int8/1/model.onnx",
+    bytes: 68114094,
+    sha256: "411d8e8b2767953c456bb0fe1daa937b7de8631f8e88e8fbed647c3b09c4f6b0",
   },
   lite: {
-    path: "models/tilawa-v2-lite-c16-l128-int8/1/model.onnx",
-    bytes: 24684101,
-    sha256: "46a9eb19dd20174dd7236364202f98d6f35027c6aba9e1c550d4ad69f34557af",
+    path: "models/tilawa-v3-lite-c16-l256-int8/1/model.onnx",
+    bytes: 24869045,
+    sha256: "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a",
   },
 };
 

@@ -16,8 +16,8 @@
   },
   "dependencies": {
     "@tilawa/core": "^0.4.0",
-    "tilawa-v1": "npm:@tilawa/core@2.0.1",
-    "onnxruntime-web": "^1.24.2"
+    "onnxruntime-web": "^1.24.2",
+    "tilawa-v1": "npm:@tilawa/core@2.5.0"
   },
   "devDependencies": {
     "typescript": "^5.9.3",
