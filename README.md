@@ -14,6 +14,15 @@ Proyek ini merupakan **produk terpisah** dari repository `tilawa`. Engine pengen
 - Setelah itu bacaan dan navigasi bisa dipakai tanpa internet. Perintah suara (tombol Bicara) hanya ada di versi Web dan masih memerlukan internet; di APK kartunya diganti catatan "sedang dalam perbaikan" dan navigasi dilakukan lewat pemilih surat/ayat.
 - Mikrofon hanya aktif saat aplikasi tampil di layar.
 
+## Unduh APK Android
+
+Dua pilihan, keduanya bertanda tangan dan modelnya sudah ada di dalam APK (tanpa unduhan model dan tanpa internet):
+
+- **Full** (lebih tepat, sekitar 70 MB): https://github.com/sayahafidz1/quran-handsfree/releases/latest/download/quran-handsfree-full.apk
+- **Lite** (lebih ringan, sekitar 27 MB, untuk ponsel dengan memori kecil): https://github.com/sayahafidz1/quran-handsfree/releases/latest/download/quran-handsfree-lite.apk
+
+Link ini selalu mengarah ke rilis terbaru. Semua rilis ada di [halaman Releases](https://github.com/sayahafidz1/quran-handsfree/releases/latest). Android menampilkan peringatan sumber tidak dikenal karena APK dipasang di luar Play Store; itu normal. Pembaruan menimpa versi lama tanpa uninstall selama kedua APK berasal dari kunci yang sama. Detail ada di [docs/ANDROID_APK.md](docs/ANDROID_APK.md).
+
 ## Lisensi
 
 Proyek ini dilisensikan di bawah [MIT License](LICENSE).
@@ -75,7 +84,7 @@ offline. Service worker (`public/sw.js`) memuat halaman dengan jaringan dulu (ve
 
 ---
 
-## APK Android (Percobaan)
+## APK Android (Percobaan; unduhan jadi ada di bagian "Unduh APK Android" di atas)
 APK dibangun oleh GitHub Actions dari repo ini: tab **Actions**, **Build Android APK**, **Run workflow**, pilih model `lite`, `full`, atau `both`, lalu unduh APK dari Artifacts. Model ikut di dalam APK sehingga tanpa unduhan dan tanpa internet. Status: teruji di ponsel pemilik (2026-11-25); panduan dan daftar uji di [docs/ANDROID_APK.md](docs/ANDROID_APK.md).
 
 ---
