@@ -18,8 +18,8 @@ Proyek ini merupakan **produk terpisah** dari repository `tilawa`. Engine pengen
 
 Dua pilihan, keduanya bertanda tangan dan modelnya sudah ada di dalam APK (tanpa unduhan model dan tanpa internet):
 
-- **Full** (lebih tepat, sekitar 70 MB): https://github.com/sayahafidz1/quran-handsfree/releases/latest/download/quran-handsfree-full.apk
-- **Lite** (lebih ringan, sekitar 27 MB, untuk ponsel dengan memori kecil): https://github.com/sayahafidz1/quran-handsfree/releases/latest/download/quran-handsfree-lite.apk
+- **Full** (lebih tepat, sekitar 84 MB): https://github.com/sayahafidz1/quran-handsfree/releases/latest/download/quran-handsfree-full.apk
+- **Lite** (lebih ringan, sekitar 49 MB, untuk ponsel dengan memori kecil): https://github.com/sayahafidz1/quran-handsfree/releases/latest/download/quran-handsfree-lite.apk
 
 Link ini selalu mengarah ke rilis terbaru. Semua rilis ada di [halaman Releases](https://github.com/sayahafidz1/quran-handsfree/releases/latest). Android menampilkan peringatan sumber tidak dikenal karena APK dipasang di luar Play Store; itu normal. Pembaruan menimpa versi lama tanpa uninstall selama kedua APK berasal dari kunci yang sama. Detail ada di [docs/ANDROID_APK.md](docs/ANDROID_APK.md).
 
