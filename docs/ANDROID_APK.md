@@ -59,7 +59,13 @@ APK yang dibagikan ke orang lain ditandatangani **satu kunci tetap milik pemilik
 - APK bertanda tangan **tidak bisa menimpa APK debug lama**: pemasangan pertama perlu uninstall dulu (data aplikasi seperti bookmark ikut hilang). Sesudahnya, pembaruan menimpa langsung.
 - `versionCode` memakai nomor run alur kerja. Jangan mengganti nama atau membuat ulang alur kerja ini (nomor run akan mulai dari 1 lagi dan APK baru dianggap lebih lama).
 - Android bisa menampilkan peringatan sumber tidak dikenal; itu normal di luar Play Store. Bukan untuk Play Store (itu butuh AAB dan akun pengembang).
-- Belum dijalankan: alur kerja ini diperiksa lewat tes teks (`test/apkSigning.test.ts`) dan YAML, bukan lewat build sungguhan. Run pertama harus dilihat pemilik (lihat "Uji run pertama" di bawah). Opsi APK `remote` (model diunduh saat pertama dibuka) belum ada dan belum diuji di WebView.
+- Sudah dijalankan pemilik (hasil di "Hasil uji run pertama" di bawah). Sebelumnya hanya diperiksa lewat tes teks (`test/apkSigning.test.ts`) dan YAML, bukan lewat build sungguhan. Run pertama harus dilihat pemilik (lihat "Uji run pertama" di bawah). Opsi APK `remote` (model diunduh saat pertama dibuka) belum ada dan belum diuji di WebView.
 - Cek pembaruan dari dalam aplikasi belum dikerjakan (HOLD, tempat unduhan belum diputuskan).
 
 **Uji run pertama (pemilik).** (1) Run dengan `sign=yes` dan `lite`: langkah "Periksa rahasia tanda tangan" hijau. (2) "Tanda tangani APK" hijau dan mencetak `Verifies` serta `certificate SHA-256 digest`. (3) Digest sama dengan SHA256 kunci. (4) Uninstall APK lama, pasang APK bertanda tangan, jalankan daftar uji bagian 4. (5) Jalankan lagi (run kedua), pasang **tanpa uninstall**: harus menimpa. (6) Bila gagal, salin log langkah yang merah (kata sandi tidak tercetak).
+
+**Hasil uji run pertama (pemilik, 2026-12-17 sampai 2026-12-18).**
+- Sertifikat APK cocok dengan kunci: `d9473a0fde136cecbf208a840e5e7566a9e9f2afbcecfc8ef004fd14d8e37b24` (baris `Signer #1 certificate SHA-256 digest` di log), sama untuk dua build. Jangan bandingkan dengan kolom "Digest" artifact GitHub: itu hash berkas zip, bukan sertifikat.
+- Menimpa dari build lama ke build baru (A ke B) berhasil tanpa uninstall; bookmark tetap ada.
+- Kembali ke build lama (B ke A) ditolak Android. Itu perilaku yang benar karena `versionCode` lebih kecil.
+- Chrome menandai zip artifact "berisi virus atau malware". Itu peringatan reputasi berkas baru (false positive), bukan hasil pemindaian isi; sertifikat cocok.

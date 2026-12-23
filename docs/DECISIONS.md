@@ -363,3 +363,8 @@
 - **Konteks**: Log 14:37 (2026-12-21, model v2) menunjukkan dua kata merah yang tidak hilang walau mesin sudah mencocokkan kata itu berulang (`omitted_word suspected` kata 10 dan `skipped_passage suspected` kata 8, tanpa event penutup). Aturan perbaikan (hapus tanda saat kata cocok lagi, tangani `uncertain`) sengaja ditunda sampai model v3 dicoba.
 - **Hasil**: pemilik melaporkan 2026-12-23 bahwa tanda merah sudah berhasil (berfungsi sebagaimana mestinya) di build v3. Catatan ini hanya laporan pemilik; log pembandingnya belum dilampirkan dan belum ada tes otomatis untuk kasus ini.
 - **Keputusan**: tidak ada perubahan kode. Aturan "hapus tanda saat cocok lagi / `uncertain`" tetap tidak dikerjakan; dibuka lagi bila tanda yang menempel muncul kembali (lampirkan log tab Info).
+
+
+## 2026-12-23 — Hasil Uji Pertama APK Bertanda Tangan Dicatat
+- **Hasil** (pemilik, 17 sampai 18 Des): sertifikat APK cocok dengan kunci (SHA-256 `d9473a0f…37b24`); menimpa A ke B berhasil dan bookmark tetap ada; B ke A ditolak Android (benar); peringatan "virus" Chrome pada zip = false positive reputasi.
+- **Keputusan**: alur kerja `sign` dianggap terverifikasi; rincian di `docs/ANDROID_APK.md` bagian 6. Tanpa perubahan kode.
